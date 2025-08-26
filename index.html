@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YesGED - Digital Archive Hub</title>
+    <meta name="description" content="Modern document management and archiving solution" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              yesged: {
+                blue: '#0EA5E9',
+                teal: '#14B8A6',
+                dark: '#0F172A',
+                light: '#F8FAFC',
+                'blue-dark': '#0369A1',
+                'teal-dark': '#0D9488',
+                'gray-dark': '#1E293B',
+                'gray-light': '#F1F5F9',
+              }
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.5s ease-out'
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' }
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px;
+      }
+      
+      .section-padding {
+        padding-top: 4rem;
+        padding-bottom: 4rem;
+      }
+      
+      @media (min-width: 768px) {
+        .section-padding {
+          padding-top: 6rem;
+          padding-bottom: 6rem;
+        }
+      }
+      
+      .dashboard-gradient {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(20, 184, 166, 0.15) 100%);
+      }
+      
+      /* Mobile menu animations */
+      #mobile-menu {
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        transform: translateY(-10px);
+        opacity: 0;
+      }
+      
+      #mobile-menu.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      
+      /* Menu icon animations */
+      .menu-icon, .close-icon {
+        transition: opacity 0.2s ease;
+      }
+      
+      /* Responsive improvements for dashboard tabs */
+      @media (max-width: 640px) {
+        .tab-button {
+          padding-left: 0.75rem;
+          padding-right: 0.75rem;
+          font-size: 0.875rem;
+        }
+        
+        #content-activity, #content-distribution, #content-performance {
+          flex-direction: column;
+        }
+        
+        #content-activity .w-\[70\%\], 
+        #content-distribution .w-\[70\%\], 
+        #content-performance .w-\[70\%\] {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-background text-foreground">
+    <div class="min-h-screen flex flex-col">
+      <!-- Navigation -->
+      <header class="sticky top-0 bg-white shadow-sm z-50">
+        <div class="container mx-auto px-4 md:px-6">
+          <div class="flex items-center justify-between py-4">
+            <div class="flex items-center">
+              <img src="images/Logo.png"  class="h-16" alt="">
+            </div>
+            
+            <nav class="hidden md:flex space-x-8">
+              <a href="#features" class="text-gray-700 hover:text-yesged-blue transition-colors" data-key="features">Fonctionnalités</a>
+              <a href="#dashboard" class="text-gray-700 hover:text-yesged-blue transition-colors" data-key="dashboard">Tableau de bord</a>
+              <a href="#how-it-works" class="text-gray-700 hover:text-yesged-blue transition-colors" data-key="howItWorks">Comment ça marche</a>
+              <a href="#pricing" class="text-gray-700 hover:text-yesged-blue transition-colors" data-key="pricing">Tarification</a>
+              <a href="#contact" class="text-gray-700 hover:text-yesged-blue transition-colors" data-key="contact">Contact</a>
+            </nav>
+            
+            <div class="hidden md:flex items-center space-x-4">
+              <div class="flex items-center space-x-2 border-r border-gray-200 pr-4 mr-2">
+                <button class="text-sm font-bold text-yesged-blue hover:text-yesged-blue-dark transition-colors language-btn" data-lang="fr">FR</button>
+                <span class="text-gray-300">|</span>
+                <button class="text-sm text-gray-500 hover:text-yesged-blue transition-colors language-btn" data-lang="en">EN</button>
+              </div>
+              <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 bg-yesged-blue text-white hover:bg-yesged-blue-dark" data-key="getStarted">Commencer</button>
+            </div>
+            
+            <button class="md:hidden text-gray-700 p-2 focus:outline-none focus:ring-2 focus:ring-yesged-blue rounded-md" id="mobile-menu-button" aria-label="Toggle menu">
+              <span class="sr-only">Menu</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 menu-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 close-icon hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Mobile Navigation Dropdown -->
+      <div class="hidden md:hidden fixed top-16 left-0 right-0 bg-white shadow-md z-40 border-t transition-all duration-300" id="mobile-menu">
+        <div class="container mx-auto px-4 py-4">
+          <div class="flex flex-col space-y-4">
+            <div class="flex items-center justify-center space-x-4 py-2 border-b border-gray-200">
+              <button class="text-sm font-bold text-yesged-blue hover:text-yesged-blue-dark transition-colors language-btn" data-lang="fr">FR</button>
+              <span class="text-gray-300">|</span>
+              <button class="text-sm text-gray-500 hover:text-yesged-blue transition-colors language-btn" data-lang="en">EN</button>
+            </div>
+            <a href="#features" class="text-gray-700 hover:text-yesged-blue transition-colors py-2" data-key="features">Fonctionnalités</a>
+            <a href="#dashboard" class="text-gray-700 hover:text-yesged-blue transition-colors py-2" data-key="dashboard">Tableau de bord</a>
+            <a href="#how-it-works" class="text-gray-700 hover:text-yesged-blue transition-colors py-2" data-key="howItWorks">Comment ça marche</a>
+            <a href="#pricing" class="text-gray-700 hover:text-yesged-blue transition-colors py-2" data-key="pricing">Tarification</a>
+            <a href="#contact" class="text-gray-700 hover:text-yesged-blue transition-colors py-2" data-key="contact">Contact</a>
+            <button class="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 bg-yesged-blue text-white hover:bg-yesged-blue-dark" data-key="getStarted">Commencer</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Hero Section -->
+      <section class="bg-gradient-to-br from-yesged-light to-gray-100 section-padding">
+        <div class="container mx-auto px-4 md:px-6">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-12">
+            <div class="md:w-1/2 animate-fade-in">
+                
+              <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-yesged-dark mb-4" data-key="heroTitle">
+                Modernize Your Document Management
+              </h1>
+              <p class="text-lg md:text-xl text-gray-600 mb-8" data-key="heroSubtitle">
+                Say goodbye to paper archives and hello to efficient digital document management. YesGED helps you organize, search, and manage your documents with ease.
+              </p>
+              <div class="flex flex-col sm:flex-row gap-4">
+                <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 text-md bg-yesged-blue text-white" data-key="getStartedFree">
+                  Get Started Free <i data-lucide="arrow-right" class="ml-2 h-5 w-5"></i>
+                </button>
+                <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 rounded-md px-8 text-md" data-key="bookDemo">
+                  Book a Demo
+                </button>
+              </div>
+              <div class="mt-8 flex items-center">
+                <div class="flex -space-x-2">
+                  <div class="inline-block h-8 w-8 rounded-full bg-gray-300 border-2 border-white"></div>
+                  <div class="inline-block h-8 w-8 rounded-full bg-gray-400 border-2 border-white"></div>
+                  <div class="inline-block h-8 w-8 rounded-full bg-gray-500 border-2 border-white"></div>
+                  <div class="inline-block h-8 w-8 rounded-full bg-gray-600 border-2 border-white"></div>
+                </div>
+                <p class="ml-4 text-sm text-gray-600">
+                  <span class="font-semibold" data-key="trustedBy">500+ companies trust YesGED</span> 
+                </p>
+              </div>
+            </div>
+            <div class="md:w-1/2 animate-fade-in">
+              <div class="relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-yesged-blue to-yesged-teal opacity-20 blur-xl rounded-xl"></div>
+                <div class="relative bg-white p-2 rounded-xl shadow-lg">
+                  <div class="aspect-video bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                    <img src="images/dashboard_overview.PNG" alt="YesGED Dashboard preview" class="w-full h-full object-cover" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      
+      
+      <!-- Features Section -->
+      <section id="features" class="section-padding bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4 text-yesged-dark text-center" data-key="featuresTitle">Powerful Features for Modern Document Management</h2>
+          <p class="text-lg text-gray-600 mb-12 max-w-3xl mx-auto text-center" data-key="featuresSubtitle">
+            YesGED provides all the tools you need to digitize, organize, and optimize your document workflow.
+          </p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+            <!-- Feature 1 -->
+            <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+              <div class="h-12 w-12 bg-yesged-blue/10 rounded-lg flex items-center justify-center mb-4">
+                <i data-lucide="bar-chart-3" class="h-6 w-6 text-yesged-blue"></i>
+              </div>
+              <h3 class="text-xl font-semibold mb-2" data-key="feature1Title">Comprehensive Dashboard</h3>
+              <p class="text-gray-600" data-key="feature1Desc">
+                Track document stats, activity trends, and team performance with intuitive visual reports and real-time analytics.
+              </p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+              <div class="h-12 w-12 bg-yesged-teal/10 rounded-lg flex items-center justify-center mb-4">
+                <i data-lucide="file-text" class="h-6 w-6 text-yesged-teal"></i>
+              </div>
+              <h3 class="text-xl font-semibold mb-2" data-key="feature2Title">Custom Document Types</h3>
+              <p class="text-gray-600" data-key="feature2Desc">
+                Create and customize document types with flexible form fields to match your exact business requirements.
+              </p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+              <div class="h-12 w-12 bg-yesged-blue/10 rounded-lg flex items-center justify-center mb-4">
+                <i data-lucide="file-archive" class="h-6 w-6 text-yesged-blue"></i>
+              </div>
+              <h3 class="text-xl font-semibold mb-2" data-key="feature3Title">Smart Archiving</h3>
+              <p class="text-gray-600" data-key="feature3Desc">
+                Organize documents into archives with intelligent categorization and instant retrieval capabilities.
+              </p>
+            </div>
+            
+            <!-- Feature 4 -->
+            <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+              <div class="h-12 w-12 bg-yesged-teal/10 rounded-lg flex items-center justify-center mb-4">
+                <i data-lucide="search" class="h-6 w-6 text-yesged-teal"></i>
+              </div>
+              <h3 class="text-xl font-semibold mb-2" data-key="feature4Title">Advanced Search</h3>
+              <p class="text-gray-600" data-key="feature4Desc">
+                Find any document in seconds with powerful filters and full-text search across all your document content and metadata.
+              </p>
+            </div>
+            
+            <!-- Feature 5 -->
+            <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+              <div class="h-12 w-12 bg-yesged-blue/10 rounded-lg flex items-center justify-center mb-4">
+                <i data-lucide="users" class="h-6 w-6 text-yesged-blue"></i>
+              </div>
+              <h3 class="text-xl font-semibold mb-2" data-key="feature5Title">Team Management</h3>
+              <p class="text-gray-600" data-key="feature5Desc">
+                Control access and permissions with role-based security and detailed user management tools.
+              </p>
+            </div>
+            
+            <!-- Feature 6 -->
+            <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+              <div class="h-12 w-12 bg-yesged-teal/10 rounded-lg flex items-center justify-center mb-4">
+                <i data-lucide="shield" class="h-6 w-6 text-yesged-teal"></i>
+              </div>
+              <h3 class="text-xl font-semibold mb-2" data-key="feature6Title">Secure Storage</h3>
+              <p class="text-gray-600" data-key="feature6Desc">
+                Keep your documents safe with enterprise-grade security, encryption, and automated backups.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Dashboard Preview Section -->
+  <section id="dashboard" class="py-16 bg-gradient-to-br from-blue-50 to-indigo-50">
+    <div class="container mx-auto px-4 md:px-6">
+      <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800 text-center" data-key="dashboardTitle">
+        Powerful Analytics Dashboard
+      </h2>
+      <p class="text-lg text-gray-600 mb-12 max-w-3xl mx-auto text-center" data-key="dashboardSubtitle">
+        Gain valuable insights into your document management with our comprehensive analytics dashboard.
+      </p>
+      
+      <div class="mt-12 bg-white rounded-xl shadow-lg p-4 md:p-6">
+        <!-- Tab Navigation -->
+        <div class="border-b border-gray-200">
+          <nav class="flex flex-wrap -mb-px" aria-label="Dashboard Tabs">
+            <button id="tab-activity" class="tab-button text-blue-600 border-b-2 border-blue-500 py-4 px-4 md:px-6 text-sm md:text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 mr-2 md:mr-4" data-tab="activity">
+              Document Activity Trends
+            </button>
+            <button id="tab-distribution" class="tab-button text-gray-500 hover:text-blue-600 border-b-2 border-transparent py-4 px-4 md:px-6 text-sm md:text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 mr-2 md:mr-4" data-tab="distribution">
+              Document Type Distribution
+            </button>
+            <button id="tab-performance" class="tab-button text-gray-500 hover:text-blue-600 border-b-2 border-transparent py-4 px-4 md:px-6 text-sm md:text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" data-tab="performance">
+              Team Performance
+            </button>
+          </nav>
+        </div>
+        
+        <!-- Dashboard Display Area -->
+        <div class="mt-6">
+          <!-- Tab 1: Document Activity Trends -->
+          <div id="content-activity" class="tab-content flex justify-center">
+            <div class="aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg overflow-hidden border w-[70%] border-gray-200 flex justify-center" >
+              <img src="images/dashboard_overview.PNG" alt="Document Activity Trends Dashboard" class="" />
+            </div>
+            
+            <div class="mt-6 bg-white shadow-md hover:shadow-lg transition-shadow duration-300 p-6 rounded-2xl w-full max-w-sm">
+              <h3 class="text-xl font-semibold text-gray-800 mb-3"  data-key="dashboard1Title">Document Activity Trends</h3>
+              <p class="text-gray-600 text-sm leading-relaxed" data-key="dashboard1Desc">Stay informed by tracking the creation, updates, and access of documents over time. Analyze user interactions and document evolution to improve workflow and ensure accountability.</p>
+            </div>
+          </div>
+          
+          <!-- Tab 2: Document Type Distribution -->
+          <div id="content-distribution" class="tab-content hidden flex justify-center">
+            <div class="aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg overflow-hidden border w-[70%] border-gray-200 flex justify-center" >
+                <img src="images/Dashboard_documents.PNG" alt="">
+            </div>
+            
+            <div class="mt-6 bg-white shadow-md hover:shadow-lg transition-shadow duration-300 p-6 rounded-2xl w-full max-w-sm">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3" data-key="dashboard2Title">Document Type Distribution</h3>
+                <p class="text-gray-600 text-sm leading-relaxed" data-key="dashboard2Desc">See the breakdown of your document types with interactive charts.</p> 
+            </div>
+          </div>
+          
+          <!-- Tab 3: Team Performance -->
+          <div id="content-performance" class="tab-content hidden flex justify-center">
+            <div class="aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg overflow-hidden border w-[70%] border-gray-200 flex justify-center" >
+                <img src="images/Dashboard_Team.PNG" alt="Team Performance Dashboard"  />
+            </div>
+            
+            <div class="mt-6 bg-white shadow-md hover:shadow-lg transition-shadow duration-300 p-6 rounded-2xl w-full max-w-sm">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3"  data-key="dashboard3Title">Team Performance</h3>
+                <p class="text-gray-600 text-sm leading-relaxed" data-key="dashboard3Desc">Monitor user activity and document processing efficiency.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+      
+      <!-- How It Works Section -->
+      <section id="how-it-works" class="section-padding bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4 text-yesged-dark text-center" data-key="howWorksTitle">How YesGED Works</h2>
+          <p class="text-lg text-gray-600 mb-12 max-w-3xl mx-auto text-center" data-key="howWorksSubtitle">
+            Our easy-to-use platform streamlines your document management workflow in just a few simple steps.
+          </p>
+          
+          <div class="mt-16">
+            <!-- Step 1 -->
+            <div class="flex flex-col md:flex-row items-center mb-16">
+              <div class="md:w-1/2 md:pr-12 mb-8 md:mb-0">
+                <div class="inline-block bg-yesged-blue/10 rounded-full px-4 py-1 text-yesged-blue font-medium mb-4" data-key="step1">Step 1</div>
+                <h3 class="text-2xl font-bold mb-4" data-key="step1Title">Create Document Types</h3>
+                <p class="text-gray-600 mb-6" data-key="step1Desc">
+                  Define your document types and create custom forms with the fields you need. Choose from over 12 different input types and set validation rules.
+                </p>
+                <ul class="space-y-2">
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Custom fields</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Validation rules</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Required fields</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Placeholder text</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="md:w-[60%]">
+                <div class="bg-white border border-gray-200 rounded-xl shadow-md p-4 w-[100%]">
+                  <div class="aspect-[2/1] bg-gray-100 rounded-lg overflow-hidden">
+                    <img src="images/Create_Document.PNG" alt="Document Type Creation"  />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="flex flex-col md:flex-row-reverse items-center mb-16">
+              <div class="md:w-1/2 md:pl-12 mb-8 md:mb-0">
+                <div class="inline-block bg-yesged-teal/10 rounded-full px-4 py-1 text-yesged-teal font-medium mb-4" data-key="step2">Step 2</div>
+                <h3 class="text-2xl font-bold mb-4" data-key="step2Title">Scan and Upload Documents</h3>
+                <p class="text-gray-600 mb-6" data-key="step2Desc">
+                  Upload scanned documents or directly scan them into the system. Our platform supports multiple file types and batch uploading.
+                </p>
+                <ul class="space-y-2">
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Batch scanning</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Multiple file formats</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>OCR capabilities</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Mobile scanning</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="md:w-[60%]">
+                <div class="bg-white border border-gray-200 rounded-xl shadow-md p-4">
+                  <div class="aspect-[2/1] bg-gray-100 rounded-lg overflow-hidden">
+                    <img src="images/Upload_Doc.PNG" alt="Document Scanning" class=" object-cover" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="flex flex-col md:flex-row items-center">
+              <div class="md:w-1/2 md:pr-12 mb-8 md:mb-0">
+                <div class="inline-block bg-yesged-blue/10 rounded-full px-4 py-1 text-yesged-blue font-medium mb-4" data-key="step3">Step 3</div>
+                <h3 class="text-2xl font-bold mb-4" data-key="step3Title">Fill in Document Details</h3>
+                <p class="text-gray-600 mb-6" data-key="step3Desc">
+                  Complete the custom form fields for your document, associating it with the right document type and archive for easy retrieval later.
+                </p>
+                <ul class="space-y-2">
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Smart form filling</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Document categorization</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Archive assignment</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                    <span>Metadata tagging</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="md:w-[60%]">
+                <div class="bg-white border border-gray-200 rounded-xl shadow-md p-4">
+                  <div class="aspect-[50%] bg-gray-100 rounded-lg overflow-hidden">
+                    <img src="images/FIELDS.PNG" alt="Form Filling" class="w-full h-full object-cover" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- CTA Section -->
+      <section class="section-padding bg-yesged-dark text-white">
+        <div class="container mx-auto px-4 md:px-6 text-center">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4" data-key="ctaTitle">Ready to Go Paperless?</h2>
+          <p class="text-lg text-gray-300 mb-8 max-w-2xl mx-auto" data-key="ctaSubtitle">
+            Join hundreds of companies who have transformed their document management with YesGED.
+          </p>
+          <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 bg-yesged-blue hover:bg-yesged-blue-dark" data-key="startFreeTrial">
+              Start Your Free Trial
+            </button>
+            <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 rounded-md px-8 text-white border-white hover:bg-white/10" data-key="scheduleDemo">
+              Schedule a Demo
+            </button>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Pricing Section -->
+      <section id="pricing" class="section-padding bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4 text-yesged-dark text-center" data-key="pricingTitle">Simple, Transparent Pricing</h2>
+          <p class="text-lg text-gray-600 mb-12 max-w-3xl mx-auto text-center" data-key="pricingSubtitle">
+            Choose the plan that works best for your business needs. All plans include core features.
+          </p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+            <!-- Starter Plan -->
+            <div class="bg-white border border-gray-200 rounded-xl shadow-md p-6 flex flex-col">
+              <h3 class="text-xl font-semibold mb-2" data-key="starter">Starter</h3>
+              <p class="text-gray-600 mb-6" data-key="starterDesc">Perfect for small businesses just getting started</p>
+              <div class="mb-6">
+                <span class="text-4xl font-bold">€49</span>
+                <span class="text-gray-600" data-key="month">/month</span>
+              </div>
+              <ul class="space-y-3 mb-8">
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Up to 5 users</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>1,000 documents</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>10 document types</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>5 GB storage</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Basic analytics</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Email support</span>
+                </li>
+              </ul>
+              <button class="mt-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 bg-yesged-blue text-white hover:bg-yesged-blue-dark" data-key="getStartedBtn">Get Started</button>
+            </div>
+            
+            <!-- Business Plan -->
+            <div class="bg-yesged-blue/5 border border-yesged-blue/30 rounded-xl shadow-lg p-6 flex flex-col relative">
+              <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yesged-blue text-white px-4 py-1 rounded-full text-sm font-medium" data-key="mostPopular">
+                Most Popular
+              </div>
+              <h3 class="text-xl font-semibold mb-2" data-key="business">Business</h3>
+              <p class="text-gray-600 mb-6" data-key="businessDesc">For growing businesses with moderate document needs</p>
+              <div class="mb-6">
+                <span class="text-4xl font-bold">€149</span>
+                <span class="text-gray-600" data-key="month">/month</span>
+              </div>
+              <ul class="space-y-3 mb-8">
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Up to 20 users</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>10,000 documents</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Unlimited document types</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>50 GB storage</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Advanced analytics</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Priority support</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>User permissions</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-blue mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>API access</span>
+                </li>
+              </ul>
+              <button class="mt-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 bg-yesged-blue hover:bg-yesged-blue-dark text-white" data-key="getStartedBtn">Get Started</button>
+            </div>
+            
+            <!-- Enterprise Plan -->
+            <div class="bg-white border border-gray-200 rounded-xl shadow-md p-6 flex flex-col">
+              <h3 class="text-xl font-semibold mb-2" data-key="enterprise">Enterprise</h3>
+              <p class="text-gray-600 mb-6" data-key="enterpriseDesc">Custom solutions for large organizations</p>
+              <div class="mb-6">
+                <span class="text-4xl font-bold" data-key="custom">Custom</span>
+                <span class="text-gray-600"></span>
+              </div>
+              <ul class="space-y-3 mb-8">
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Unlimited users</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Unlimited documents</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Unlimited document types</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Custom storage</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Custom analytics</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>24/7 dedicated support</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Advanced security features</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>Custom integrations</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>On-premise option</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="check-circle" class="h-5 w-5 text-yesged-teal mr-2 flex-shrink-0 mt-0.5"></i>
+                  <span>SLA</span>
+                </li>
+              </ul>
+              <button class="mt-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2" data-key="contactSales">Contact Sales</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Testimonials Section -->
+      <section class="section-padding bg-gray-50">
+        <div class="container mx-auto px-4 md:px-6">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4 text-yesged-dark text-center" data-key="testimonialsTitle">What Our Customers Say</h2>
+          <p class="text-lg text-gray-600 mb-12 max-w-3xl mx-auto text-center" data-key="testimonialsSubtitle">
+            Don't take our word for it. See what our customers have accomplished with YesGED.
+          </p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+            <!-- Testimonial 1 -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+              <div class="flex items-center mb-4">
+                <div class="h-12 w-12 rounded-full bg-gray-200 mr-4"></div>
+                <div>
+                  <h4 class="font-semibold">Sarah Johnson</h4>
+                  <p class="text-sm text-gray-600">Operations Director, TechCorp</p>
+                </div>
+              </div>
+              <p class="text-gray-700">
+                "YesGED has revolutionized our document management. We've reduced search time by 85% and our team can access critical documents from anywhere."
+              </p>
+            </div>
+            
+            <!-- Testimonial 2 -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+              <div class="flex items-center mb-4">
+                <div class="h-12 w-12 rounded-full bg-gray-200 mr-4"></div>
+                <div>
+                  <h4 class="font-semibold">Michael Chen</h4>
+                  <p class="text-sm text-gray-600">CTO, Global Finance</p>
+                </div>
+              </div>
+              <p class="text-gray-700">
+                "The custom document types feature has allowed us to create exactly what we need for our unique workflows. The security features give us peace of mind."
+              </p>
+            </div>
+            
+            <!-- Testimonial 3 -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+              <div class="flex items-center mb-4">
+                <div class="h-12 w-12 rounded-full bg-gray-200 mr-4"></div>
+                <div>
+                  <h4 class="font-semibold">Elena Reyes</h4>
+                  <p class="text-sm text-gray-600">Admin Manager, Healthcare Solutions</p>
+                </div>
+              </div>
+              <p class="text-gray-700">
+                "Setting up YesGED was incredibly easy. Within a week, we had digitized our most important archives and our team was fully trained."
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Contact Section -->
+      <section id="contact" class="section-padding bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4 text-yesged-dark text-center" data-key="contactTitle">Get in Touch</h2>
+          <p class="text-lg text-gray-600 mb-12 max-w-3xl mx-auto text-center" data-key="contactSubtitle">
+            Have questions? Our team is here to help you get started with YesGED.
+          </p>
+          
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-12">
+            <div>
+              <div class="bg-yesged-blue/5 rounded-xl p-6">
+                <h3 class="text-xl font-semibold mb-6" data-key="contactInfo">Contact Information</h3>
+                
+                <div class="space-y-6">
+                  <div class="flex items-start">
+                    <i data-lucide="map-pin" class="h-6 w-6 text-yesged-blue mr-4 flex-shrink-0"></i>
+                    <div>
+                      <h4 class="font-medium mb-1" data-key="address">Address</h4>
+                      <p class="text-gray-600">
+                        Rue ibn sina, résidence le noyer D, 5eme étage Appartement 52, Gueliz, Marrakech, Maroc
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div class="flex items-start">
+                    <i data-lucide="mail" class="h-6 w-6 text-yesged-blue mr-4 flex-shrink-0"></i>
+                    <div>
+                      <h4 class="font-medium mb-1" data-key="email">Email</h4>
+                      <a href="mailto:contact@yestothenet.com" class="text-gray-600 hover:text-yesged-blue transition-colors">
+                        contact@yestothenet.com
+                      </a>
+                    </div>
+                  </div>
+                  
+                  <div class="flex items-start">
+                    <i data-lucide="phone" class="h-6 w-6 text-yesged-blue mr-4 flex-shrink-0"></i>
+                    <div>
+                      <h4 class="font-medium mb-1" data-key="phone">Phone</h4>
+                      <a href="tel:0808539392" class="text-gray-600 hover:text-yesged-blue transition-colors">
+                        08 08 53 93 92
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <form class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1" data-key="name">Name</label>
+                    <input
+                      type="text"
+                      id="name"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-yesged-blue focus:border-yesged-blue"
+                      placeholder="Your name" data-key="yourName"
+                    />
+                  </div>
+                  <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1" data-key="email">Email</label>
+                    <input
+                      type="email"
+                      id="email"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-yesged-blue focus:border-yesged-blue"
+                      placeholder="your@email.com" data-key="yourEmail"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <label for="subject" class="block text-sm font-medium text-gray-700 mb-1" data-key="subject">Subject</label>
+                  <input
+                    type="text"
+                    id="subject"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-yesged-blue focus:border-yesged-blue"
+                    placeholder="How can we help?" data-key="howHelp"
+                  />
+                </div>
+                
+                <div>
+                  <label for="message" class="block text-sm font-medium text-gray-700 mb-1" data-key="message">Message</label>
+                  <textarea
+                    id="message"
+                    rows="4"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-yesged-blue focus:border-yesged-blue"
+                    placeholder="Your message..." data-key="yourMessage"
+                  ></textarea>
+                </div>
+                
+                <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 w-full sm:w-auto bg-yesged-blue text-white hover:bg-yesged-blue-dark" data-key="sendMessage">
+                  Send Message
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Footer -->
+      <footer class="bg-gray-900 text-white pt-16 pb-8">
+        <div class="container mx-auto px-4 md:px-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+            <div>
+              <div class="flex items-center mb-4">
+                <img src="images/Logo_Footer" class="w-[180px]" alt="">
+              </div>
+              <p class="text-gray-400 mb-4" data-key="footerDesc"></p>
+              </p>
+              <div class="flex space-x-4">
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                  <i data-lucide="facebook" class="h-5 w-5"></i>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                  <i data-lucide="twitter" class="h-5 w-5"></i>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                  <i data-lucide="linkedin" class="h-5 w-5"></i>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                  <i data-lucide="instagram" class="h-5 w-5"></i>
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-semibold mb-4" data-key="quickLinks">Quick Links</h3>
+              <ul class="space-y-3">
+                <li><a href="#features" class="text-gray-400 hover:text-white transition-colors" data-key="features">Features</a></li>
+                <li><a href="#dashboard" class="text-gray-400 hover:text-white transition-colors" data-key="dashboard">Dashboard</a></li>
+                <li><a href="#pricing" class="text-gray-400 hover:text-white transition-colors" data-key="pricing">Pricing</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-key="aboutUs">About Us</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-key="blog">Blog</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-key="contact">Contact</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h3 class="text-lg font-semibold mb-4" data-key="contactTitle">Contact Us</h3>
+              <ul class="space-y-3">
+                <li class="flex items-start">
+                  <i data-lucide="mail" class="h-5 w-5 text-blue-400 mr-3 mt-0.5 flex-shrink-0"></i>
+                  <span class="text-gray-400">contact@yestothenet.com</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="phone" class="h-5 w-5 text-blue-400 mr-3 mt-0.5 flex-shrink-0"></i>
+                  <span class="text-gray-400">08 08 53 93 92</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="map-pin" class="h-5 w-5 text-blue-400 mr-3 mt-0.5 flex-shrink-0"></i>
+                  <span class="text-gray-400">Rue ibn sina, résidence le noyer D, 5eme étage Appartement 52, Gueliz, Marrakech, Maroc</span>
+                </li>
+              </ul>
+            </div>
+            
+            <div>
+              <h3 class="text-lg font-semibold mb-4" data-key="newsletter">Newsletter</h3>
+              <p class="text-gray-400 mb-4" data-key="subscribeNewsletter">
+                Subscribe to our newsletter for the latest updates and features.
+              </p>
+              <form class="space-y-3" id="newsletter-form">
+                <div>
+                  <input 
+                    type="email" 
+                    placeholder="Your email" 
+                    class="w-full px-4 py-2 rounded-md bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" data-key="yourEmailPlaceholder"
+                  />
+                </div>
+                <button class="px-4 py-2 bg-blue-600 text-white rounded-md w-full hover:bg-blue-500 transition-colors" data-key="subscribe">
+                  Subscribe
+                </button>
+              </form>
+            </div>
+          </div>
+          
+          <div class="border-t border-gray-800 pt-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+              <p class="text-gray-500 mb-4 md:mb-0">
+                &copy; <script>document.write(new Date().getFullYear())</script> YesGED. <span data-key="allRightsReserved">All rights reserved.</span>
+              </p>
+              <div class="flex space-x-6">
+                <a href="#" class="text-gray-500 hover:text-white transition-colors text-sm" data-key="privacyPolicy">Privacy Policy</a>
+                <a href="#" class="text-gray-500 hover:text-white transition-colors text-sm" data-key="termsOfService">Terms of Service</a>
+                <a href="#" class="text-gray-500 hover:text-white transition-colors text-sm" data-key="cookiePolicy">Cookie Policy</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      // Initialize Lucide icons
+      lucide.createIcons();
+      
+      // Mobile menu toggle
+      document.getElementById('mobile-menu-button').addEventListener('click', function() {
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = this.querySelector('.menu-icon');
+        const closeIcon = this.querySelector('.close-icon');
+        
+        // Toggle menu visibility with slide animation
+        if(mobileMenu.classList.contains('hidden')) {
+          mobileMenu.classList.remove('hidden');
+          // Small delay to allow the DOM to update before adding transition
+          setTimeout(() => {
+            mobileMenu.style.transform = 'translateY(0)';
+            mobileMenu.style.opacity = '1';
+          }, 10);
+          
+          // Toggle icons
+          menuIcon.classList.add('hidden');
+          closeIcon.classList.remove('hidden');
+        } else {
+          mobileMenu.style.transform = 'translateY(-10px)';
+          mobileMenu.style.opacity = '0';
+          
+          // Small delay to complete the animation before hiding
+          setTimeout(() => {
+            mobileMenu.classList.add('hidden');
+          }, 300);
+          
+          // Toggle icons
+          menuIcon.classList.remove('hidden');
+          closeIcon.classList.add('hidden');
+        }
+      });
+      
+      // Handle smooth scrolling for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            targetElement.scrollIntoView({
+              behavior: 'smooth'
+            });
+            
+            // Hide mobile menu after clicking a link
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuButton = document.getElementById('mobile-menu-button');
+            const menuIcon = menuButton.querySelector('.menu-icon');
+            const closeIcon = menuButton.querySelector('.close-icon');
+            
+            mobileMenu.style.transform = 'translateY(-10px)';
+            mobileMenu.style.opacity = '0';
+            
+            setTimeout(() => {
+              mobileMenu.classList.add('hidden');
+            }, 300);
+            
+            menuIcon.classList.remove('hidden');
+            closeIcon.classList.add('hidden');
+          }
+        });
+      });
+      
+      // Handle newsletter form submission
+      document.getElementById('newsletter-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert("Thank you for subscribing to our newsletter!");
+        this.reset();
+      });
+      
+      // Language translation functionality
+      const translations = {
+        'fr': {
+          // Navigation
+          'features': 'Fonctionnalités',
+          'dashboard': 'Tableau de bord',
+          'howItWorks': 'Comment ça marche',
+          'pricing': 'Tarification',
+          'contact': 'Contact',
+          'login': 'Connexion',
+          'getStarted': 'Commencer',
+          
+          // Hero Section
+          'heroTitle': 'Modernisez votre gestion documentaire',
+          'heroSubtitle': 'Dites adieu aux archives papier et bonjour à une gestion efficace des documents numériques. YesGED vous aide à organiser, rechercher et gérer vos documents en toute simplicité.',
+          'getStartedFree': 'Démarrer gratuitement',
+          'bookDemo': 'Réserver une démo',
+          'trustedBy': '+500 entreprises font confiance à YesGED',
+          'worldwide': "Fait confiance par des entreprises du monde entier.",
+          
+          // Features Section
+          'featuresTitle': 'Fonctionnalités puissantes pour une gestion documentaire moderne',
+          'featuresSubtitle': 'YesGED fournit tous les outils dont vous avez besoin pour numériser, organiser et optimiser votre flux de documents.',
+          'feature1Title': 'Tableau de bord complet',
+          'feature1Desc': 'Suivez les statistiques des documents, les tendances d\'activité et les performances de l\'équipe avec des rapports visuels intuitifs et des analyses en temps réel.',
+          'feature2Title': 'Types de documents personnalisés',
+          'feature2Desc': 'Créez et personnalisez des types de documents avec des champs de formulaire flexibles pour répondre exactement à vos besoins professionnels.',
+          'feature3Title': 'Archivage intelligent',
+          'feature3Desc': 'Organisez les documents en archives avec une catégorisation intelligente et des capacités de récupération instantanée.',
+          'feature4Title': 'Recherche avancée',
+          'feature4Desc': 'Trouvez n\'importe quel document en quelques secondes avec des filtres puissants et une recherche en texte intégral dans tout le contenu et les métadonnées de vos documents.',
+          'feature5Title': 'Gestion d\'équipe',
+          'feature5Desc': 'Contrôlez l\'accès et les autorisations avec une sécurité basée sur les rôles et des outils détaillés de gestion des utilisateurs.',
+          'feature6Title': 'Stockage sécurisé',
+          'feature6Desc': 'Gardez vos documents en sécurité avec une sécurité de niveau entreprise, le chiffrement et des sauvegardes automatisées.',
+          
+          // Dashboard Section
+          'dashboardTitle': 'Tableau de bord d\'analyse puissant',
+          'dashboardSubtitle': 'Obtenez des informations précieuses sur votre gestion documentaire avec notre tableau de bord d\'analyse complet.',
+          'dashboard1Title': 'Tendances d\'activité des documents',
+          'dashboard1Desc': 'Restez informé en suivant la création, les mises à jour et les accès aux documents au fil du temps. Analysez les interactions des utilisateurs et l’évolution des documents pour optimiser le flux de travail et garantir la traçabilité.',
+          'dashboard2Title': 'Distribution des types de documents',
+          'dashboard2Desc': 'Visualisez la répartition de vos types de documents avec des graphiques interactifs.',
+          'dashboard3Title': 'Performance de l\'équipe',
+          'dashboard3Desc': 'Surveillez l\'activité des utilisateurs et l\'efficacité du traitement des documents.',
+          
+          // How It Works Section
+          'howWorksTitle': 'Comment fonctionne YesGED',
+          'howWorksSubtitle': 'Notre plateforme facile à utiliser simplifie votre flux de gestion documentaire en quelques étapes simples.',
+          'step1': 'Étape 1',
+          'step1Title': 'Créer des types de documents',
+          'step1Desc': 'Définissez vos types de documents et créez des formulaires personnalisés avec les champs dont vous avez besoin. Choisissez parmi plus de 12 types de saisie différents et définissez des règles de validation.',
+          'step2': 'Étape 2',
+          'step2Title': 'Numériser et télécharger des documents',
+          'step2Desc': 'Téléchargez des documents numérisés ou numérisez-les directement dans le système. Notre plateforme prend en charge plusieurs types de fichiers et le téléchargement par lots.',
+          'step3': 'Étape 3',
+          'step3Title': 'Remplir les détails du document',
+          'step3Desc': 'Complétez les champs de formulaire personnalisés pour votre document, en l\'associant au bon type de document et à l\'archive pour une récupération facile ultérieure.',
+          
+          // CTA Section
+          'ctaTitle': 'Prêt à passer au numérique?',
+          'ctaSubtitle': 'Rejoignez des centaines d\'entreprises qui ont transformé leur gestion documentaire avec YesGED.',
+          'startFreeTrial': 'Commencer votre essai gratuit',
+          'scheduleDemo': 'Planifier une démonstration',
+          
+          // Pricing Section
+          'pricingTitle': 'Tarification simple et transparente',
+          'pricingSubtitle': 'Choisissez le forfait qui convient le mieux aux besoins de votre entreprise. Tous les forfaits incluent les fonctionnalités de base.',
+          'starter': 'Débutant',
+          'starterDesc': 'Parfait pour les petites entreprises qui démarrent',
+          'business': 'Business',
+          'businessDesc': 'Pour les entreprises en croissance avec des besoins documentaires modérés',
+          'enterprise': 'Entreprise',
+          'enterpriseDesc': 'Solutions personnalisées pour les grandes organisations',
+          'month': '/mois',
+          'mostPopular': 'Le plus populaire',
+          'custom': 'Sur mesure',
+          'getStartedBtn': 'Commencer',
+          'contactSales': 'Contacter les ventes',
+          
+          // Testimonials Section
+          'testimonialsTitle': 'Ce que disent nos clients',
+          'testimonialsSubtitle': 'Ne nous croyez pas sur parole. Découvrez ce que nos clients ont accompli avec YesGED.',
+          
+          // Contact Section
+          'contactTitle': 'Contactez-nous',
+          'contactSubtitle': 'Vous avez des questions? Notre équipe est là pour vous aider à démarrer avec YesGED.',
+          'contactInfo': 'Informations de contact',
+          'address': 'Adresse',
+          'email': 'Email',
+          'phone': 'Téléphone',
+          'name': 'Nom',
+          'subject': 'Sujet',
+          'message': 'Message',
+          'yourName': 'Votre nom',
+          'yourEmail': 'votre@email.com',
+          'howHelp': 'Comment pouvons-nous vous aider?',
+          'yourMessage': 'Votre message...',
+          'sendMessage': 'Envoyer le message',
+          
+          // Footer
+          'footerDesc':" La solution moderne pour la gestion et l'archivage de documents. Gagnez du temps, réduisez les coûts et améliorez l'efficacité",
+          'quickLinks': 'Liens rapides',
+          'aboutUs': 'À propos',
+          'blog': 'Blog',
+          'newsletter': 'Newsletter',
+          'subscribeNewsletter': 'Abonnez-vous à notre newsletter pour les dernières mises à jour et fonctionnalités.',
+          'yourEmailPlaceholder': 'Votre email',
+          'subscribe': 'S\'abonner',
+          'allRightsReserved': 'Tous droits réservés.',
+          'privacyPolicy': 'Politique de confidentialité',
+          'termsOfService': 'Conditions d\'utilisation',
+          'cookiePolicy': 'Politique de cookies'
+        },
+        'en': {
+          // Navigation
+          'features': 'Features',
+          'dashboard': 'Dashboard',
+          'howItWorks': 'How It Works',
+          'pricing': 'Pricing',
+          'contact': 'Contact',
+          'login': 'Login',
+          'getStarted': 'Get Started',
+          
+          // Hero Section
+          'heroTitle': 'Modernize Your Document Management',
+          'heroSubtitle': 'Say goodbye to paper archives and hello to efficient digital document management. YesGED helps you organize, search, and manage your documents with ease.',
+          'getStartedFree': 'Get Started Free',
+          'bookDemo': 'Book a Demo',
+          'trustedBy': '+500 companies trust YesGED',
+          'worldwide':"Trusted by companies worldwide",
+
+          
+          // Features Section
+          'featuresTitle': 'Powerful Features for Modern Document Management',
+          'featuresSubtitle': 'YesGED provides all the tools you need to digitize, organize, and optimize your document workflow.',
+          'feature1Title': 'Comprehensive Dashboard',
+          'feature1Desc': 'Track document stats, activity trends, and team performance with intuitive visual reports and real-time analytics.',
+          'feature2Title': 'Custom Document Types',
+          'feature2Desc': 'Create and customize document types with flexible form fields to match your exact business requirements.',
+          'feature3Title': 'Smart Archiving',
+          'feature3Desc': 'Organize documents into archives with intelligent categorization and instant retrieval capabilities.',
+          'feature4Title': 'Advanced Search',
+          'feature4Desc': 'Find any document in seconds with powerful filters and full-text search across all your document content and metadata.',
+          'feature5Title': 'Team Management',
+          'feature5Desc': 'Control access and permissions with role-based security and detailed user management tools.',
+          'feature6Title': 'Secure Storage',
+          'feature6Desc': 'Keep your documents safe with enterprise-grade security, encryption, and automated backups.',
+          
+          // Dashboard Section
+          'dashboardTitle': 'Powerful Analytics Dashboard',
+          'dashboardSubtitle': 'Gain valuable insights into your document management with our comprehensive analytics dashboard.',
+          'dashboard1Title': 'Document Activity Trends',
+          'dashboard1Desc': 'Stay informed by tracking the creation, updates, and access of documents over time. Analyze user interactions and document evolution to improve workflow and ensure accountability.',
+          'dashboard2Title': 'Document Type Distribution',
+          'dashboard2Desc': 'See the breakdown of your document types with interactive charts.',
+          'dashboard3Title': 'Team Performance',
+          'dashboard3Desc': 'Monitor user activity and document processing efficiency.',
+          
+          // How It Works Section
+          'howWorksTitle': 'How YesGED Works',
+          'howWorksSubtitle': 'Our easy-to-use platform streamlines your document management workflow in just a few simple steps.',
+          'step1': 'Step 1',
+          'step1Title': 'Create Document Types',
+          'step1Desc': 'Define your document types and create custom forms with the fields you need. Choose from over 12 different input types and set validation rules.',
+          'step2': 'Step 2',
+          'step2Title': 'Scan and Upload Documents',
+          'step2Desc': 'Upload scanned documents or directly scan them into the system. Our platform supports multiple file types and batch uploading.',
+          'step3': 'Step 3',
+          'step3Title': 'Fill in Document Details',
+          'step3Desc': 'Complete the custom form fields for your document, associating it with the right document type and archive for easy retrieval later.',
+          
+          // CTA Section
+          'ctaTitle': 'Ready to Go Paperless?',
+          'ctaSubtitle': 'Join hundreds of companies who have transformed their document management with YesGED.',
+          'startFreeTrial': 'Start Your Free Trial',
+          'scheduleDemo': 'Schedule a Demo',
+          
+          // Pricing Section
+          'pricingTitle': 'Simple, Transparent Pricing',
+          'pricingSubtitle': 'Choose the plan that works best for your business needs. All plans include core features.',
+          'starter': 'Starter',
+          'starterDesc': 'Perfect for small businesses just getting started',
+          'business': 'Business',
+          'businessDesc': 'For growing businesses with moderate document needs',
+          'enterprise': 'Enterprise',
+          'enterpriseDesc': 'Custom solutions for large organizations',
+          'month': '/month',
+          'mostPopular': 'Most Popular',
+          'custom': 'Custom',
+          'getStartedBtn': 'Get Started',
+          'contactSales': 'Contact Sales',
+          
+          // Testimonials Section
+          'testimonialsTitle': 'What Our Customers Say',
+          'testimonialsSubtitle': 'Don\'t take our word for it. See what our customers have accomplished with YesGED.',
+          
+          // Contact Section
+          'contactTitle': 'Get in Touch',
+          'contactSubtitle': 'Have questions? Our team is here to help you get started with YesGED.',
+          'contactInfo': 'Contact Information',
+          'address': 'Address',
+          'email': 'Email',
+          'phone': 'Phone',
+          'name': 'Name',
+          'subject': 'Subject',
+          'message': 'Message',
+          'yourName': 'Your name',
+          'yourEmail': 'your@email.com',
+          'howHelp': 'How can we help?',
+          'yourMessage': 'Your message...',
+          'sendMessage': 'Send Message',
+          
+          // Footer
+          'footerDesc':" The modern solution for document management and archiving. Save time, reduce costs, and improve efficiency",
+          'quickLinks': 'Quick Links',
+          'aboutUs': 'About Us',
+          'blog': 'Blog',
+          'newsletter': 'Newsletter',
+          'subscribeNewsletter': 'Subscribe to our newsletter for the latest updates and features.',
+          'yourEmailPlaceholder': 'Your email',
+          'subscribe': 'Subscribe',
+          'allRightsReserved': 'All rights reserved.',
+          'privacyPolicy': 'Privacy Policy',
+          'termsOfService': 'Terms of Service',
+          'cookiePolicy': 'Cookie Policy'
+        }
+      };
+      
+      // Function to set the page language
+      function setLanguage(lang) {
+        // Update active language button styles
+        document.querySelectorAll('.language-btn').forEach(btn => {
+          if (btn.dataset.lang === lang) {
+            btn.classList.add('font-bold', 'text-yesged-blue');
+            btn.classList.remove('text-gray-500');
+          } else {
+            btn.classList.remove('font-bold', 'text-yesged-blue');
+            btn.classList.add('text-gray-500');
+          }
+        });
+        
+        // Update all translatable elements
+        document.querySelectorAll('[data-key]').forEach(element => {
+          const key = element.dataset.key;
+          if (translations[lang] && translations[lang][key]) {
+            element.textContent = translations[lang][key];
+          }
+        });
+        
+        // Update html lang attribute
+        document.documentElement.lang = lang;
+        
+        // Save language preference to localStorage
+        localStorage.setItem('yesged-language', lang);
+      }
+      
+      // Add event listeners to language buttons
+      document.querySelectorAll('.language-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          setLanguage(this.dataset.lang);
+        });
+      });
+      
+      // Initialize with saved language or default to French
+      document.addEventListener('DOMContentLoaded', function() {
+        const savedLanguage = localStorage.getItem('yesged-language') || 'fr';
+        setLanguage(savedLanguage);
+      });
+
+       // Tab switching functionality
+       document.addEventListener('DOMContentLoaded', function() {
+        // Select all tab buttons and content sections
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // Function to activate a specific tab
+        function activateTab(tabTarget) {
+          // Update active tab button styling
+          tabButtons.forEach(btn => {
+            if (btn.dataset.tab === tabTarget) {
+              btn.classList.remove('text-gray-500', 'border-transparent');
+              btn.classList.add('text-blue-600', 'border-blue-500');
+            } else {
+              btn.classList.remove('text-blue-600', 'border-blue-500');
+              btn.classList.add('text-gray-500', 'border-transparent');
+            }
+          });
+          
+          // Show the selected tab content and hide others
+          tabContents.forEach(content => {
+            if (content.id === `content-${tabTarget}`) {
+              content.classList.remove('hidden');
+              content.classList.add('block');
+            } else {
+              content.classList.remove('block');
+              content.classList.add('hidden');
+            }
+          });
+        }
+        
+        // Add click event to each tab button
+        tabButtons.forEach(button => {
+          button.addEventListener('click', () => {
+            // Get the tab target
+            const tabTarget = button.dataset.tab;
+            activateTab(tabTarget);
+          });
+        });
+        
+        // Initialize the first tab (Document Activity Trends) as active by default
+        activateTab('activity');
+      });
+    </script>
+  </body>
+</html>
